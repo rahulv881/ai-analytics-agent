@@ -1,7 +1,7 @@
 name: Foundation CI
 on:
   pull_request:
-    branches: [main]
+    branches: [main, day-1/foundation]
   push:
     branches: [main]
 permissions:
