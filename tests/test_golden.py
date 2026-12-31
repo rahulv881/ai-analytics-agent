@@ -40,8 +40,7 @@ class GoldenTests(unittest.TestCase):
         import os
         from unittest.mock import patch
         from src.model_provider import Generation
-        from src.mvp import CATALOG
-        result = Generation(json.dumps({"status": "candidate", "sql": CATALOG["count", True]}), 10, 8)
+        result = Generation(json.dumps({"template": "count_december"}), 10, 8)
         with patch.dict(os.environ, {"ANALYTICS_MODE": "ollama"}), patch(
             "src.model_provider.OllamaProvider.generate", return_value=result
         ):

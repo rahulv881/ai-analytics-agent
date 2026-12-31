@@ -30,7 +30,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_proposal_and_usage(self):
         sql = "SELECT SUM(price) FROM analytics.test_orders WHERE status = 'completed'"
-        fake = FakeProvider(json.dumps({"status": "candidate", "sql": sql}))
+        fake = FakeProvider(json.dumps({"template": "revenue_all"}))
         result = self.invoke(fake)
         self.assertEqual(result["status"], "candidate_unvalidated")
         self.assertEqual(result["sql_candidate"], sql)
@@ -41,7 +41,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertIsNotNone(fake.prompts[0][1])
 
     def test_abstain(self):
-        fake = FakeProvider('{"status":"abstain","sql":""}')
+        fake = FakeProvider('{"template":"unsupported"}')
         result = self.invoke(fake)
         self.assertEqual(result["status"], "abstained")
         self.assertEqual(result["sql_candidate"], "")
@@ -63,9 +63,9 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(len(fake.prompts), 1)
 
     def test_untrusted_sql_never_marked_valid(self):
-        fake = FakeProvider('{"status":"candidate","sql":"DROP TABLE analytics.test_orders"}')
+        fake = FakeProvider('{"template":"DROP TABLE analytics.test_orders"}')
         result = self.invoke(fake)
-        self.assertEqual(result["status"], "candidate_unvalidated")
+        self.assertEqual(result["status"], "failed")
         self.assertNotIn("rows", result)
 
     def test_invalid_request_never_calls_model(self):
@@ -76,7 +76,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(fake.prompts, [])
 
     def test_state_isolated_across_invocations(self):
-        fake = FakeProvider('{"status":"abstain","sql":""}')
+        fake = FakeProvider('{"template":"unsupported"}')
         graph = build_planning_graph(fake)
         first = plan_query(graph, request_id=uuid4(), authorized_tenant_id="tenant-a", question="One")
         second = plan_query(graph, request_id=uuid4(), authorized_tenant_id="tenant-b", question="Two")

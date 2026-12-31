@@ -26,7 +26,7 @@ def main():
             passed = (plan["status"] == "candidate_unvalidated" and plan["sql_candidate"] == template
                       and execute_candidate(template, "tenant-a").get("value") == value)
         failures += not passed
-        print(json.dumps({"case_id": i, "passed": passed, "status": plan["status"],
+        print(json.dumps({"case_id": i, "passed": passed, "status": plan["status"], "error_code": plan.get("error_code", ""),
                           "latency_ms": round((time.perf_counter() - start) * 1000),
                           "input_tokens": plan["input_tokens"], "output_tokens": plan["output_tokens"]}))
     raise SystemExit(1 if failures else 0)
