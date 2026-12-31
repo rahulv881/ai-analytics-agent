@@ -3,7 +3,7 @@ import json
 import time
 from uuid import uuid4
 
-from src.analytics_workflow import build_planning_graph, plan_query
+from src.analytics_workflow import TEMPLATES, build_planning_graph, plan_query
 from src.model_provider import OllamaProvider
 from src.mvp import CATALOG, execute_candidate
 
@@ -27,6 +27,8 @@ def main():
                       and execute_candidate(template, "tenant-a").get("value") == value)
         failures += not passed
         print(json.dumps({"case_id": i, "passed": passed, "status": plan["status"], "error_code": plan.get("error_code", ""),
+                          "selected_template": next((k for k, v in TEMPLATES.items()
+                                                     if v == plan.get("sql_candidate")), None),
                           "latency_ms": round((time.perf_counter() - start) * 1000),
                           "input_tokens": plan["input_tokens"], "output_tokens": plan["output_tokens"]}))
     raise SystemExit(1 if failures else 0)
