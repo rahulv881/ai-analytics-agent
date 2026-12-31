@@ -7,6 +7,7 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from src.model_provider import ModelError, ModelProvider
+from src.mvp import CATALOG
 
 
 class QueryPlan(BaseModel):
@@ -58,7 +59,9 @@ def build_planning_graph(provider: ModelProvider):
             "Never assume a tenant ID; tenant scope is enforced separately. "
             "This is a draft, not authorization to execute.\n"
             f"Catalog: {state['semantic_context']}\n"
-            f"Question: {state['question']}"
+            "Choose one exact supported SQL template below; otherwise abstain.\n"
+            + "\n".join(CATALOG.values()) + "\n"
+            + f"Question: {state['question']}"
         )
         try:
             result = provider.generate(prompt, schema=QueryPlan.model_json_schema())
