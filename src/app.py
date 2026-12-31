@@ -27,7 +27,8 @@ def capabilities() -> dict[str, str | bool]:
     return {
         "service": SERVICE,
         "stage": "synthetic_mvp",
-        "external_dependencies_enabled": os.getenv("ANALYTICS_MODE", "demo") == "ollama",
+        "external_dependencies_enabled": (os.getenv("ANALYTICS_MODE", "demo") == "ollama"
+                                          or os.getenv("ANALYTICS_BACKEND", "fixture") == "postgres"),
         "domain_execution_enabled": True,
     }
 
@@ -57,4 +58,7 @@ def query(request: AnalyticsQuery) -> dict:
         return {"status": "abstained", "reason": "unsupported_metric"}
     if candidate != expected_candidate:
         return {"status": "rejected", "reason": "candidate_mismatch"}
+    if os.getenv("ANALYTICS_BACKEND", "fixture") == "postgres":
+        from src.postgres_backend import execute_postgres
+        return execute_postgres(candidate, tenant)
     return execute_candidate(candidate, tenant)

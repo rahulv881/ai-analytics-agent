@@ -28,6 +28,6 @@ Swagger: /docs. The synthetic contracts are visible in /openapi.json. No public 
 
 ## Verified scope and limitations
 
-PostgreSQL/runtime auth, non-owner RLS integration, general SQL AST and MetricFlow, live model quality and hosted explanation are not yet verified. Azure Bicep remains staged; no paid resources or live hosted endpoint claimed.
+Optional PostgreSQL adapter uses a restricted read-only transaction, transaction-local RLS tenant context, bounded query cost and time. CI tests it with disposable Postgres. Live Neon application credentials, runtime auth, MetricFlow, general AST analysis, and hosted model quality remain pending. Azure Bicep remains staged; no paid resources or live hosted endpoint claimed.
 
 Execute the versioned 12-case synthetic regression suite with `python -m unittest discover -s tests -v`. For loopback API load smoke, start Uvicorn in demo mode then run `python -m benchmarks.domain_load --requests 40 --concurrency 4`. Results exclude live model and database latency.
